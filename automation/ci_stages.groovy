@@ -57,7 +57,7 @@ def initial_builds() {
              ['test_build_gnu_obj_hp_release_devkit_e8', 'build_gcc_hp_release_devkit-e8/bin/sectors/alif_object_detection/mram.bin'],
              ['test_build_gnu_vww_hp_release_devkit_e8', 'build_gcc_hp_release_devkit-e8/bin/sectors/alif_vww/mram.bin']]],
         [name: 'Build HP GCC Release AppKit-e8',
-         builds: [['hp', 'Release', 'gcc', 'AppKit-e8']],
+         builds: [['hp', 'Release', 'gcc', 'AppKit-e8', '-DALIF_CAMERA_MODULE=OV5675']],
          artifact: '*.bin',
          stashes: [
              ['test_build_gnu_img_hp_release_appkit_e8', 'build_gcc_hp_release_appkit-e8/bin/sectors/alif_img_class/mram.bin'],
@@ -110,7 +110,7 @@ def more_builds() {
              ['test_build_armclang_inf_he_release_devkit_e8', 'build_armclang_he_release_devkit-e8_inf_runner/bin/sectors/inference_runner/ER_ROM'],
              ['test_build_armclang_inf_hp_release_appkit_e8', 'build_armclang_hp_release_appkit-e8_inf_runner/bin/sectors/inference_runner/ER_ROM'],
              ['test_build_armclang_inf_he_release_appkit_e8', 'build_armclang_he_release_appkit-e8_inf_runner/bin/sectors/inference_runner/ER_ROM']]],
-        [name: 'Build inference runner GCC Release DevKit-e8',
+        [name: 'Build inference runner GCC Release DevKit-e8/AppKit-e8',
          builds: [['inf_runner', 'Release', 'gcc', 'DevKit-e8', 'HP'], ['inf_runner', 'Release', 'gcc', 'DevKit-e8', 'HE'],
                   ['inf_runner', 'Release', 'gcc', 'AppKit-e8', 'HP'], ['inf_runner', 'Release', 'gcc', 'AppKit-e8', 'HE']],
          artifact: '*.bin',
@@ -122,7 +122,7 @@ def more_builds() {
         [name: 'Build HP GCC Debug DevKit-e7/e8',
          builds: [['hp', 'Debug', 'gcc', 'DevKit-e7'], ['hp', 'Debug', 'gcc', 'DevKit-e8']]],
         [name: 'Build HP ARMCLANG Release DevKit-e7/e8/AppKit-e8',
-         builds: [['hp', 'Release', 'armclang', 'DevKit-e7'], ['hp', 'Release', 'armclang', 'DevKit-e8'], ['hp', 'Release', 'armclang', 'AppKit-e8']],
+         builds: [['hp', 'Release', 'armclang', 'DevKit-e7'], ['hp', 'Release', 'armclang', 'DevKit-e8'], ['hp', 'Release', 'armclang', 'AppKit-e8', '-DALIF_CAMERA_MODULE=OV5675']],
          artifact: 'ER_ROM',
          stashes: [
              ['test_build_armclang_img_hp_release_devkit_e7', 'build_armclang_hp_release_devkit-e7/bin/sectors/alif_img_class/ER_ROM'],
@@ -257,7 +257,7 @@ def tests() {
          dir: 'build_ci_power_test_he_devkit-e1c_gcc_u55_rtss-he-tcm_tensorflowlitemicro/bin/sectors/alif_kws',
          src: 'mram.bin', bin: 'mlek_alif_kws.bin', test: 'test_power_kws',
          power: [id: 'kws_he_devkit_e1c', suffix: 'gcc_u55_rtss-he-tcm_tensorflowlitemicro', core: 'HE_U55']],
-        // E8 Appkit tests
+        E8 Appkit tests
         [name: 'Test Inference runner HP GCC Release AppKit-E8',
          label: 'E8_appkit', unstash: ['test_build_gnu_inf_hp_release_appkit_e8'],
          json: 'inference_runner_hp.json',
