@@ -11,6 +11,7 @@
 from pytest_embedded import Dut
 import pytest
 
-def test_img_find_correct_classification(dut: Dut):
+def test_img_find_correct_classification(dut: Dut, request):
 
-    dut.expect('boxer', timeout=5)
+    # The keyword can be overridden with --expected_keyword
+    dut.expect(request.config.getoption('--expected_keyword'), timeout=5)
