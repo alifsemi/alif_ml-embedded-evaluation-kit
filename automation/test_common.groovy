@@ -6,17 +6,36 @@ def log_prefix(String stage_name) {
 }
 
 /**
+ * Bash function se_tool that psh defines for its scripts. se_tool <tool> [args] runs the Python
+ * variant <tool>.py of an SE tool (e.g. maintenance, app-write-mram) if it is in the current
+ * directory, otherwise the executable ./<tool>. The Python variants are the default, newer SE
+ * tools may not have the executables anymore.
+ */
+def se_tool_function() {
+    return '''se_tool() {
+    local tool=$1
+    shift
+    if [ -f "$tool.py" ]; then
+        python3 "$tool.py" "$@"
+    else
+        "./$tool" "$@"
+    fi
+}
+'''
+}
+
+/**
  * Same as the sh step but every output line gets the prefix of env.LOG_PREFIX (see log_prefix
  * and withEnv in build_stage and test_stage, the agent name only if not set). The console of a
  * parallel build mixes the output of all the agents, with the prefix the lines of different
  * agents can be told apart. The time stamp of each line is added by the timestamps() option of
  * the pipeline. The script is run with bash and the options -xe like the scripts of the callers
- * had in their shebang.
+ * had in their shebang. The script can use the SE tools with se_tool, see se_tool_function.
  *
  * @param script  The shell script.
  */
 def psh(String script) {
-    writeFile file: '.psh_script.sh', text: script + '\n'
+    writeFile file: '.psh_script.sh', text: se_tool_function() + script + '\n'
     sh '''#!/bin/bash
 bash -xe .psh_script.sh 2>&1 | awk 'BEGIN { p = ENVIRON["LOG_PREFIX"]; if (p == "") p = "[" ENVIRON["NODE_NAME"] "]" } { print p " " $0; fflush() }'
 rc=${PIPESTATUS[0]}
@@ -42,6 +61,7 @@ exit $rc
 def read_device_info() {
     psh """#!/bin/bash -x
         set +e
+        export -f se_tool
         rsync -a --delete $ALIF_SETOOLS_ORIG $ALIF_SETOOLS_LOCATION
         pushd $ALIF_SETOOLS_LOCATION/
         {
@@ -50,7 +70,7 @@ def read_device_info() {
             printf '5\\n'; sleep 2
             printf '\\n'; sleep 1
             printf '\\n'
-        } | timeout 120 ./maintenance 2>&1 | tr -d '\\r' | sed -E 's/\\x1b\\[[0-9;]*[A-Za-z]//g' | tee $WORKSPACE/device_info.log
+        } | timeout 120 bash -c 'se_tool maintenance' 2>&1 | tr -d '\\r' | sed -E 's/\\x1b\\[[0-9;]*[A-Za-z]//g' | tee $WORKSPACE/device_info.log
         popd
         banner=\$(grep -m1 -oE 'SES [A-Za-z0-9]+ v[0-9].*' $WORKSPACE/device_info.log | sed -E 's/^ +//; s/ +\$//; s/ +/ /g')
         version=\$(grep -m1 -E '(^|[[:space:]])Version[[:space:]]*=' $WORKSPACE/device_info.log | sed -E 's/^[^=]*=[[:space:]]*//; s/[[:space:]]+\$//')
@@ -248,9 +268,9 @@ def flash_mram(String jsonfile, String build_dir, String source_binary_name, Str
         cp $jsonfile $ALIF_SETOOLS_LOCATION/build/config/
         pushd $ALIF_SETOOLS_LOCATION/
         {
-            ./app-gen-toc --filename build/config/$json_name
-            ./app-write-mram -e app
-            ./app-write-mram -p
+            se_tool app-gen-toc --filename build/config/$json_name
+            se_tool app-write-mram -e app
+            se_tool app-write-mram -p
         } 2>&1 | tee $WORKSPACE/flash_device.log | awk -f $WORKSPACE/automation/filter_setools_progress.awk
         popd"""
 
@@ -288,8 +308,8 @@ def flash_and_run_pytest(String jsonfile, String build_dir, String source_binary
             deactivate
             rsync -a --delete $ALIF_SETOOLS_ORIG $ALIF_SETOOLS_LOCATION
             pushd $ALIF_SETOOLS_LOCATION/
-            ./app-gen-toc --filename build/config/app-cpu-stubs.json
-            ./app-write-mram 2>&1 | awk -f $WORKSPACE/automation/filter_setools_progress.awk
+            se_tool app-gen-toc --filename build/config/app-cpu-stubs.json
+            se_tool app-write-mram 2>&1 | awk -f $WORKSPACE/automation/filter_setools_progress.awk
             popd"""
     } catch (Exception e) {
         echo "${env.LOG_PREFIX} Exception occurred: " + e.toString()
