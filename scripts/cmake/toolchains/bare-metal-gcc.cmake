@@ -24,6 +24,8 @@ set(CMAKE_CXX_COMPILER              ${TRIPLET}-g++)
 
 set(CMAKE_CROSSCOMPILING            true)
 set(CMAKE_SYSTEM_NAME               Generic)
+set(CMAKE_AR arm-none-eabi-ar)
+set(CMAKE_RANLIB arm-none-eabi-ranlib)
 
 # Skip compiler test execution
 set(CMAKE_C_COMPILER_WORKS          1)
