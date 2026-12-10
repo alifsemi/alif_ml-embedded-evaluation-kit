@@ -147,6 +147,12 @@ def pytest_addoption(parser):
         help="Maximum postprocessing time in ms accepted by the KWS timing test. Default is 0.055.",
     )
     parser.addoption(
+        "--expected_keyword",
+        action="store",
+        default="boxer",
+        help="Keyword the image classification test expects to find in the output. Default is boxer.",
+    )
+    parser.addoption(
         "--se_magic_baudrate",
         action="store",
         default=57600,
